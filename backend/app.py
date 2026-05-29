@@ -40,14 +40,27 @@ def calculate_ats_score(resume_text, job_description):
     ]
 
     matched_skills = []
+    missing_skills = []
 
     for skill in skills:
-        if skill in resume_text and skill in job_description.lower():
-            matched_skills.append(skill)
 
-    score = int((len(matched_skills) / len(skills)) * 100)
+        if skill in job_description.lower():
 
-    return score, matched_skills
+            if skill in resume_text:
+                matched_skills.append(skill)
+
+            else:
+                missing_skills.append(skill)
+
+    if len(matched_skills) + len(missing_skills) == 0:
+        score = 0
+    else:
+        score = int(
+            (len(matched_skills) /
+            (len(matched_skills) + len(missing_skills))) * 100
+        )
+
+    return score, matched_skills, missing_skills
 
 @app.get("/")
 def home():
@@ -61,13 +74,14 @@ async def analyze_resume(
 
     resume_text = extract_text(file.file)
 
-    score, matched_skills = calculate_ats_score(
-        resume_text,
-        job_description
-    )
+    score, matched_skills, missing_skills = calculate_ats_score(
+    resume_text,
+    job_description
+)
 
     return {
-        "ats_score": score,
-        "matched_skills": matched_skills,
-        "resume_text": resume_text[:500]
-    }
+    "ats_score": score,
+    "matched_skills": matched_skills,
+    "missing_skills": missing_skills,
+    "resume_text": resume_text[:500]
+}
